@@ -633,6 +633,17 @@ def test_load_config_topics_default_list_or_local(tmp_path):
     assert route.load_config(shipped, local).smart.topics == ("Tuition",)
 
 
+def test_load_config_exclude(tmp_path):
+    shipped = tmp_path / "rules.toml"
+    shipped.write_text("")
+    assert route.load_config(shipped, None).smart.exclude == ()
+    local = tmp_path / "rules.local.toml"
+    local.write_text('[smart_sort]\nexclude = ["models", "ComfyUI"]\n')
+    assert route.load_config(shipped, local).smart.exclude == ("models", "ComfyUI")
+    local.write_text('[smart_sort]\nexclude = "models"\n')  # one folder, not its letters
+    assert route.load_config(shipped, local).smart.exclude == ("models",)
+
+
 def test_rule_kind_and_regex_parse(tmp_path):
     toml = tmp_path / "r.toml"
     toml.write_text(
